@@ -8,14 +8,13 @@
 </head>
 <body>
   <div class="ambient-bg"></div>
-
   <header class="navbar glass">
     <div class="nav-left">
       <button class="icon-btn" onclick="toggleSidebar()">☰</button>
       <div class="logo" onclick="goHome()"><span class="play-badge">Z</span> ZtudyTube</div>
     </div>
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Search lessons, PDFs, notes..." onkeyup="filterAndRender()">
+      <input type="text" id="searchInput" placeholder="Search lessons..." onkeyup="filterAndRender()">
       <button class="search-btn" onclick="filterAndRender()">🔍</button>
     </div>
     <button class="create-btn" onclick="openCreateModal()">+ Create</button>
@@ -29,10 +28,8 @@
       <div class="side-title">Subjects</div>
       <div id="subjectList"></div>
       <hr class="divider">
-      <div class="side-title">Share & Backup</div>
-      <div class="side-item" onclick="exportLessons()">📤 Export Lessons</div>
-      <div class="side-item" onclick="document.getElementById('importFileInput').click()">📥 Import Lessons</div>
-      <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importLessons(event)">
+      <div class="side-title">Cloud Status</div>
+      <div id="syncStatus" class="sub-text" style="padding: 6px 12px;">🟡 Connecting...</div>
     </aside>
 
     <div class="main-area">
@@ -56,7 +53,6 @@
                 <span class="enrolled-badge">Enrolled</span>
               </div>
               <div class="action-pills">
-                <a id="downloadFileBtn" class="pill-action hidden" download>⬇ Download</a>
                 <button id="bookmarkBtn" class="pill-action" onclick="toggleBookmark()">🔖 Save</button>
                 <button class="pill-action" onclick="openEditModal()">✏️ Edit</button>
                 <button class="pill-action delete-pill" onclick="deleteCurrentLesson()">🗑 Delete</button>
@@ -78,27 +74,31 @@
 
   <div id="lessonModal" class="modal hidden">
     <div class="modal-content glass">
-      <div class="modal-head"><h3 id="modalTitle">Add School Lesson</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
-      <input type="text" id="formTitle" placeholder="Lesson Title (e.g., Week 3 - Arrays PPT) *">
-      <input type="text" id="formSubject" placeholder="Subject (e.g., Computer Programming 1) *">
-      <select id="formType" onchange="toggleSourceInputs()">
+      <div class="modal-head"><h3 id="modalTitle">Add Cloud Lesson</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <input type="text" id="formTitle" placeholder="Lesson Title *">
+      <input type="text" id="formSubject" placeholder="Subject *">
+      <select id="formType">
         <option value="youtube">▶ YouTube Video Link</option>
-        <option value="file">📁 Upload Local File (PDF, PPT/PPTX, MP4 Video)</option>
-        <option value="link">🔗 External Link (Google Slides, Drive, Canva)</option>
+        <option value="link">🔗 Google Drive / Slides / PDF Link</option>
       </select>
-      <input type="text" id="formVideo" placeholder="Paste YouTube or Drive/Slides URL">
-      <div id="filePickerWrap" class="hidden">
-        <input type="file" id="formFile" accept=".pdf,.ppt,.pptx,.mp4,.webm,.mkv,.doc,.docx">
-        <div id="existingFileLabel" class="sub-text"></div>
-      </div>
-      <input type="text" id="formThumb" placeholder="Thumbnail URL (Optional — auto-fills!)">
-      <textarea id="formNotes" rows="4" placeholder="Lesson Notes, Deadlines, or Code..."></textarea>
+      <input type="text" id="formVideo" placeholder="Paste YouTube or Drive link *">
+      <input type="text" id="formThumb" placeholder="Thumbnail URL (Auto-fills from YouTube!)">
+      <textarea id="formNotes" rows="4" placeholder="Lesson Notes..."></textarea>
       <div class="modal-foot">
         <button class="pill-action" onclick="closeModal()">Cancel</button>
-        <button class="save-btn" onclick="saveLesson()">Save Lesson</button>
+        <button class="save-btn" onclick="saveLesson()">Save & Sync</button>
       </div>
     </div>
   </div>
-  <script src="script.js"></script>
+
+  <script>
+    const base = ["https:", "", ["www", "gstatic", "com"].join("."), "firebasejs", "10.12.2", ""].join("/");
+    ["firebase-app-compat.js", "firebase-firestore-compat.js", "script.js"].forEach((file, idx) => {
+      const s = document.createElement("script");
+      s.src = idx < 2 ? base + file : file;
+      s.async = false;
+      document.body.appendChild(s);
+    });
+  </script>
 </body>
 </html>
