@@ -5,14 +5,12 @@ const DEFAULT_IMG = ["https:", "", ["images", "unsplash", "com"].join("."), "pho
 
 let db, lessons = [], activeSubject = "ALL", currentLessonId = null, isEditing = false, watchFilter = "ALL";
 
-// INDEXED-DB SETUP (Stores large PDFs, PPTs & MP4s right in your browser)
 const req = indexedDB.open("ZtudyTubeDB", 1);
 req.onupgradeneeded = e => e.target.result.createObjectStore("lessons", { keyPath: "id" });
 req.onsuccess = e => { db = e.target.result; loadAllLessons(); };
 
 function loadAllLessons() {
-  const tx = db.transaction("lessons", "readonly");
-  tx.objectStore("lessons").getAll().onsuccess = e => {
+  db.transaction("lessons", "readonly").objectStore("lessons").getAll().onsuccess = e => {
     lessons = e.target.result.sort((a, b) => b.id - a.id);
     if (lessons.length === 0) {
       const starter = [
@@ -153,7 +151,7 @@ const id = extractYouTubeId(video);
 if (!thumb && id) thumb = YT_THUMB + id + "/hqdefault.jpg";
 else if (!thumb) thumb = DEFAULT_IMG;
 const existing = isEditing ? lessons.find(i => i.id === currentLessonId) : {};
-const file = fileInput.files[0];
+const file = fileInput.files.item(0);
 const record = {
 id: isEditing ? currentLessonId : Date.now(),
 title, subject, type, date: existing.date || new Date().toLocaleDateString(),
@@ -165,6 +163,34 @@ fileType: file ? file.type : (existing.fileType || "")
 saveRecord(record);
 if (isEditing) { Object.assign(existing, record); closeModal(); renderNavigation(); filterAndRender(); openLesson(currentLessonId); }
 else { lessons.unshift(record); closeModal(); renderNavigation(); filterAndRender(); }
+}
+// EXPORT & IMPORT FOR SHARING WITH CLASSMATES / MOBILE
+async function exportLessons() {
+const cleanList = lessons.map(({ fileBlob, ...rest }) => rest);
+const blob = new Blob([JSON.stringify(cleanList, null, 2)], { type: "application/json" });
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = "ztudytube-lessons.json";
+a.click();
+}
+function importLessons(event) {
+const file = event.target.files.item(0);
+if (!file) return;
+const reader = new FileReader();
+reader.onload = e => {
+try {
+const imported = JSON.parse(e.target.result);
+imported.forEach(item => {
+if (!lessons.some(existing => existing.id === item.id)) {
+saveRecord(item);
+lessons.unshift(item);
+}
+});
+renderNavigation(); filterAndRender();
+alert("Lessons imported successfully!");
+} catch { alert("Invalid backup file."); }
+};
+reader.readAsText(file);
 }
 document.getElementById("formVideo").addEventListener("input", function() { const id = extractYouTubeId(this.value.trim()); const t = document.getElementById("formThumb"); if (id && !t.value) t.value = YT_THUMB + id + "/hqdefault.jpg"; });
 if (window.innerWidth <= 900) document.getElementById("sidebar").classList.add("collapsed");

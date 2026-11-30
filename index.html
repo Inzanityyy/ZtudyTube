@@ -28,6 +28,11 @@
       <hr class="divider">
       <div class="side-title">Subjects</div>
       <div id="subjectList"></div>
+      <hr class="divider">
+      <div class="side-title">Share & Backup</div>
+      <div class="side-item" onclick="exportLessons()">📤 Export Lessons</div>
+      <div class="side-item" onclick="document.getElementById('importFileInput').click()">📥 Import Lessons</div>
+      <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importLessons(event)">
     </aside>
 
     <div class="main-area">
@@ -76,19 +81,16 @@
       <div class="modal-head"><h3 id="modalTitle">Add School Lesson</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
       <input type="text" id="formTitle" placeholder="Lesson Title (e.g., Week 3 - Arrays PPT) *">
       <input type="text" id="formSubject" placeholder="Subject (e.g., Computer Programming 1) *">
-      
       <select id="formType" onchange="toggleSourceInputs()">
         <option value="youtube">▶ YouTube Video Link</option>
         <option value="file">📁 Upload Local File (PDF, PPT/PPTX, MP4 Video)</option>
         <option value="link">🔗 External Link (Google Slides, Drive, Canva)</option>
       </select>
-
       <input type="text" id="formVideo" placeholder="Paste YouTube or Drive/Slides URL">
       <div id="filePickerWrap" class="hidden">
         <input type="file" id="formFile" accept=".pdf,.ppt,.pptx,.mp4,.webm,.mkv,.doc,.docx">
         <div id="existingFileLabel" class="sub-text"></div>
       </div>
-
       <input type="text" id="formThumb" placeholder="Thumbnail URL (Optional — auto-fills!)">
       <textarea id="formNotes" rows="4" placeholder="Lesson Notes, Deadlines, or Code..."></textarea>
       <div class="modal-foot">
